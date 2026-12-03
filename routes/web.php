@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\ApiClientController;
 use App\Http\Controllers\Admin\BlogSettingsController;
 use App\Http\Controllers\Admin\BlogTaxonomyController;
 use App\Http\Controllers\Admin\CompanyController;
+use App\Http\Controllers\Admin\DayColorController;
 use App\Http\Controllers\Admin\LiveVisitorsController;
 use App\Http\Controllers\Admin\PageController as AdminPageController;
 use App\Http\Controllers\Admin\PostController;
@@ -83,6 +84,8 @@ Route::middleware('auth')->group(function () {
         Route::delete('usuarios/{user}', [UserController::class, 'destroy'])->name('users.destroy');
 
         Route::get('historial', VoteHistoryController::class)->name('history');
+        Route::put('historial/color', [DayColorController::class, 'update'])->name('day-color.update');
+        Route::delete('historial/color', [DayColorController::class, 'destroy'])->name('day-color.destroy');
         Route::get('cumplimiento', VoteParticipationController::class)->name('participation');
 
         Route::get('llaves-api', [ApiClientController::class, 'index'])->name('api-clients.index');

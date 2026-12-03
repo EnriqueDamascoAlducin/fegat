@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\FinalDecision;
 use App\Models\FinalDecisionChange;
 use App\Models\VoteChange;
+use App\Models\VotingSetting;
 use App\Services\Semaphore;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -52,9 +54,19 @@ class VoteHistoryController extends Controller
                 'at' => $change->created_at,
             ]);
 
+        $counts = $semaphore->counts($date);
+        $decision = FinalDecision::query()->with('user:id,name')->where('flight_date', $date)->first();
+
         return Inertia::render('admin/history', [
             'date' => $date,
-            'counts' => $semaphore->counts($date),
+            'counts' => $counts,
+            // Color con el que queda el día: el fijado a mano o, si no hay, el que dan los votos.
+            'dayColor' => [
+                'status' => $decision?->color->value ?? $semaphore->decide($counts, VotingSetting::current()->min_votes),
+                'fixed' => $decision?->color->value,
+                'fixed_by' => $decision?->user?->name,
+                'fixed_at' => $decision?->updated_at?->format('d/m/Y H:i'),
+            ],
             'changes' => $votes->concat($decisions)
                 ->sortByDesc('at')
                 ->values()
